@@ -124,7 +124,10 @@ const SHOW_FIRST = 10;   // how many files show before the "older" fold
 const NEW_DAYS = 7;      // files newer than this get a NEW tag
 
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-const fmtDate = s => { const d = new Date(s * 1000); return `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`; };
+const fmtDate = s => {
+  const d = new Date(s * 1000), h = d.getHours(), m = String(d.getMinutes()).padStart(2, "0");
+  return `${MONTHS[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()} · ${h % 12 || 12}:${m} ${h < 12 ? "AM" : "PM"}`;
+};
 const fmtSize = b => b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
 const PREVIEW = new Set(["pdf", "png", "jpg", "jpeg", "gif", "webp", "txt"]);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
