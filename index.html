@@ -84,7 +84,7 @@
 <div class="wrap">
   <header>
     <!-- Edit the title and tagline here -->
-    <div class="label mono">Free study materials</div>
+    <div class="label mono">Premium study material</div>
     <h1>HFA 9 Reviewers</h1>
     <p class="tag">Reviewers and notes, free to download. No sign up. Share them with your classmates.</p>
     <div class="pills">
@@ -96,6 +96,11 @@
   <details class="tab" open>
     <summary><span>Material</span><span class="count mono" id="count"></span></summary>
     <div class="body" id="list"><div class="msg">Loading...</div></div>
+  </details>
+
+  <details class="tab" open>
+    <summary><span>Gizmo decks</span><span class="count mono" id="deck-count"></span></summary>
+    <div class="body" id="decks"><div class="msg">Loading...</div></div>
   </details>
 
   <footer>
@@ -167,6 +172,23 @@ function item(f) {
     older.append(inner); list.append(older);
   }
 })();
+
+// Gizmo decks: edit decks.json to add one (newest at the top)
+fetch("decks.json", { cache: "no-cache" })
+  .then(r => r.ok ? r.json() : [])
+  .catch(() => [])
+  .then(decks => {
+    const box = document.getElementById("decks");
+    document.getElementById("deck-count").textContent = decks.length || "";
+    if (!decks.length) return box.replaceChildren(el("div", "msg", "No decks yet."));
+    box.replaceChildren(...decks.map(d => {
+      const it = el("div", "item"), info = el("div", "info"), btns = el("div", "btns");
+      info.append(el("div", "title", d.title), el("div", "meta mono", "Gizmo flashcards"));
+      const a = el("a", "btn dl", "Open deck"); a.href = d.url; a.target = "_blank"; a.rel = "noopener";
+      btns.append(a); it.append(info, btns);
+      return it;
+    }));
+  });
 
 // Total page views from GoatCounter (all visits are counted as "/")
 fetch("https://hfa9reviewers.goatcounter.com/counter/%2F.json")
