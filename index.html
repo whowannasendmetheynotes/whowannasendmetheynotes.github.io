@@ -152,12 +152,13 @@ function item(f) {
   }
 })();
 
-// Total page views from GoatCounter
-fetch("https://hfa9reviewers.goatcounter.com/counter/TOTAL.json")
+// Total page views from GoatCounter (all visits are counted as "/")
+fetch("https://hfa9reviewers.goatcounter.com/counter/%2F.json")
   .then(r => r.ok ? r.json() : null)
   .then(d => { if (!d) return; const v = document.getElementById("views"); v.textContent = `${d.count} ${d.count === "1" ? "view" : "views"}`; v.hidden = false; })
   .catch(() => {});
 </script>
+<script>window.goatcounter = { path: () => "/" };  // count every visit as the homepage</script>
 <script data-goatcounter="https://hfa9reviewers.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </body>
 </html>
