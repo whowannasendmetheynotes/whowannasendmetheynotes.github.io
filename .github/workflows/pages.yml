@@ -39,6 +39,17 @@ jobs:
           with open("files.json", "w") as f:
               json.dump(out, f)
           print(len(out), "files listed")
+
+          # Gizmo decks: date = when the deck's link was first added to decks.json
+          if os.path.exists("decks.json"):
+              decks = json.load(open("decks.json"))
+              for d in decks:
+                  log = subprocess.run(["git", "log", "--reverse", "--format=%ct", "-S", d["url"], "--", "decks.json"],
+                                       capture_output=True, text=True).stdout.split()
+                  d["date"] = int(log[0]) if log else 0
+              with open("decks.json", "w") as f:
+                  json.dump(decks, f)
+              print(len(decks), "decks dated")
           EOF
 
       - uses: actions/configure-pages@v5
