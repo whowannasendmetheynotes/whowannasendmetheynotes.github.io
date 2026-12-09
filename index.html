@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My Reviewers</title>
+<meta name="description" content="Free reviewers and study documents, ready to download.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #030712; --panel: #061453; --box: #020b2e; --line: #1c47c9; --line-dim: #13308a;
+    --blue: #2f6bff; --text: #c9d3f5; --muted: #7d89b8; --green: #5fd13c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; color: var(--text); background-color: var(--bg);
+    font: 15px/1.6 "Courier Prime", "Courier New", monospace;
+    background-image:
+      linear-gradient(rgba(40,80,200,.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(40,80,200,.07) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 48px 16px 40px; }
+
+  /* Header */
+  header { text-align: center; margin-bottom: 28px; }
+  .avatar { width: 112px; height: 112px; margin: 0 auto; border-radius: 50%; border: 1px solid var(--blue);
+    display: grid; place-items: center; background: radial-gradient(circle, #0a1d6b, var(--box) 70%);
+    box-shadow: 0 0 24px rgba(47,107,255,.35), inset 0 0 18px rgba(47,107,255,.25); }
+  .avatar svg { width: 54px; height: 54px; color: var(--green); filter: drop-shadow(0 0 6px rgba(95,209,60,.6)); }
+  h1 { color: var(--blue); font-size: clamp(2rem, 7vw, 2.8rem); letter-spacing: .12em; margin: 18px 0 4px;
+    text-shadow: 0 0 18px rgba(47,107,255,.45); }
+  .tag { color: var(--muted); letter-spacing: .08em; margin: 0; }
+  .status { color: var(--green); font-size: .85rem; letter-spacing: .08em; margin: 6px 0 0; }
+  .status::before { content: "● "; animation: blink 1.6s infinite; }
+  .rule { height: 1px; margin: 22px auto 0; width: 70%; background: linear-gradient(90deg, transparent, var(--blue), transparent); }
+
+  /* Panel */
+  .panel { background: var(--panel); border: 1px solid var(--line); margin-bottom: 14px; }
+  .panel > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 14px; color: var(--green); letter-spacing: .1em; text-transform: uppercase; }
+  .panel > summary::-webkit-details-marker, .older > summary::-webkit-details-marker { display: none; }
+  .panel > summary::before { content: "■"; font-size: .7em; margin-right: 10px; }
+  .panel > summary span { flex: 1; }
+  .panel > summary::after, .older > summary::after { content: "▸"; color: var(--muted); font-size: .8em; transition: transform .2s; }
+  .panel[open] > summary::after, .older[open] > summary::after { transform: rotate(90deg); }
+  .panel[open] > summary { border-bottom: 1px solid var(--line-dim); }
+  .panel > summary:hover { box-shadow: 0 0 14px rgba(95,209,60,.35); outline: 1px solid var(--green); }
+  .body { padding: 14px; }
+
+  /* Items */
+  .item { background: var(--box); border: 1px solid var(--line-dim); padding: 12px 14px; margin-bottom: 8px; transition: border-color .2s, box-shadow .2s; }
+  .item:hover { border-color: var(--blue); box-shadow: 0 0 12px rgba(47,107,255,.25); }
+  .title { color: var(--blue); font-weight: 700; font-size: 1.05rem; letter-spacing: .06em; text-transform: uppercase; overflow-wrap: anywhere; }
+  .new { color: var(--green); border: 1px solid var(--green); font-size: .7rem; padding: 0 6px; margin-left: 8px; vertical-align: middle; letter-spacing: .1em; }
+  .meta { color: var(--muted); font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; margin: 2px 0 10px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btn { font: 700 .8rem "Courier Prime", "Courier New", monospace; letter-spacing: .1em; text-transform: uppercase; text-decoration: none;
+    padding: 8px 14px; border: 1px solid var(--blue); color: var(--blue); background: transparent; transition: all .2s; }
+  .btn::before { content: "▸ "; }
+  .btn:hover { background: rgba(47,107,255,.12); box-shadow: 0 0 10px rgba(47,107,255,.4); }
+  .btn.dl { border-color: var(--green); color: var(--green); background: rgba(95,209,60,.06); }
+  .btn.dl:hover { background: rgba(95,209,60,.14); box-shadow: 0 0 12px rgba(95,209,60,.5); }
+
+  .older { border: 1px dashed var(--line-dim); margin-top: 8px; }
+  .older > summary { list-style: none; cursor: pointer; display: flex; justify-content: space-between; padding: 8px 12px;
+    color: var(--muted); font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; }
+  .older > summary:hover { color: var(--text); }
+  .older[open] { border-style: solid; }
+  .older .list { padding: 8px 8px 0; }
+
+  .msg { color: var(--muted); text-align: center; padding: 20px; letter-spacing: .06em; }
+  footer { text-align: center; color: var(--muted); font-size: .8rem; letter-spacing: .1em; margin-top: 30px; }
+  @keyframes blink { 50% { opacity: .25; } }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="avatar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5C4.5 4 8 4 12 6c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 6v13.5"/></svg>
+    </div>
+    <!-- Edit the title and tagline here -->
+    <h1>MY REVIEWERS</h1>
+    <p class="tag">free reviewers · download anything · no sign up</p>
+    <p class="status" id="status">loading files</p>
+    <div class="rule"></div>
+  </header>
+
+  <details class="panel" open>
+    <summary><span>Reviewers</span></summary>
+    <div class="body" id="list"><div class="msg">Loading...</div></div>
+  </details>
+
+  <footer>free to download and share</footer>
+</div>
+
+<script>
+const SHOW_FIRST = 10;   // how many files show before the "OLDER" fold
+const NEW_DAYS = 7;      // files newer than this get a NEW tag
+
+const MONTHS = ["JAN","FEB","MAR","APR","MAY","JUN","JUL","AUG","SEP","OCT","NOV","DEC"];
+const fmtDate = s => { const d = new Date(s * 1000); return `${String(d.getDate()).padStart(2, "0")} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`; };
+const fmtSize = b => b >= 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
+const PREVIEW = new Set(["pdf", "png", "jpg", "jpeg", "gif", "webp", "txt"]);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+function item(f) {
+  const parts = f.path.split("/").slice(1);     // drop "files/"
+  const file = parts.pop();
+  const dot = file.lastIndexOf(".");
+  const ext = dot > 0 ? file.slice(dot + 1).toLowerCase() : "";
+  const href = f.path.split("/").map(encodeURIComponent).join("/");
+
+  const box = el("div", "item");
+  const title = el("div", "title", (dot > 0 ? file.slice(0, dot) : file).replace(/_/g, " "));
+  if (Date.now() / 1000 - f.date < NEW_DAYS * 86400) title.append(el("span", "new", "NEW"));
+  const meta = [fmtDate(f.date), ext || "file", fmtSize(f.size), ...parts].join(" · ");
+  const btns = el("div", "btns");
+  const dl = el("a", "btn dl", "Download"); dl.href = href; dl.download = file;
+  btns.append(dl);
+  if (PREVIEW.has(ext)) { const p = el("a", "btn", "Preview"); p.href = href; p.target = "_blank"; p.rel = "noopener"; btns.append(p); }
+  box.append(title, el("div", "meta", meta), btns);
+  return box;
+}
+
+(async () => {
+  const list = document.getElementById("list"), status = document.getElementById("status");
+  let files;
+  try {
+    const r = await fetch("files.json", { cache: "no-cache" });
+    if (!r.ok) throw 0;
+    files = await r.json();
+  } catch {
+    list.replaceChildren(el("div", "msg", "Couldn't load the file list. Refresh in a minute."));
+    status.textContent = "offline";
+    return;
+  }
+  files.sort((a, b) => b.date - a.date);
+  status.textContent = `${files.length} ${files.length === 1 ? "file" : "files"} online`;
+  if (!files.length) return list.replaceChildren(el("div", "msg", "No reviewers yet. Check back soon."));
+
+  list.replaceChildren(...files.slice(0, SHOW_FIRST).map(item));
+  const rest = files.slice(SHOW_FIRST);
+  if (rest.length) {
+    const older = el("details", "older");
+    older.append(el("summary", "", `▸ ${rest.length} older`));
+    const inner = el("div", "list"); inner.append(...rest.map(item));
+    older.append(inner); list.append(older);
+  }
+})();
+</script>
+</body>
+</html>
