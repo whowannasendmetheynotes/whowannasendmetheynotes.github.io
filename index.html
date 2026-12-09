@@ -187,9 +187,12 @@ fetch("decks.json", { cache: "no-cache" })
     const box = document.getElementById("decks");
     document.getElementById("deck-count").textContent = decks.length || "";
     if (!decks.length) return box.replaceChildren(el("div", "msg", "No decks yet."));
+    decks.sort((a, b) => (b.date || 0) - (a.date || 0));
     box.replaceChildren(...decks.map(d => {
       const it = el("div", "item"), info = el("div", "info"), btns = el("div", "btns");
-      info.append(el("div", "title", d.title), el("div", "meta mono", "Gizmo flashcards"));
+      const title = el("div", "title", d.title);
+      if (d.date && Date.now() / 1000 - d.date < NEW_DAYS * 86400) title.append(el("span", "new", "NEW"));
+      info.append(title, el("div", "meta mono", d.date ? `${fmtDate(d.date)} · Gizmo flashcards` : "Gizmo flashcards"));
       const a = el("a", "btn dl", "Open deck"); a.href = d.url; a.target = "_blank"; a.rel = "noopener";
       btns.append(a); it.append(info, btns);
       return it;
