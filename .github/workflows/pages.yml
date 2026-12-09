@@ -1,0 +1,52 @@
+name: Deploy site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Build file list with upload dates
+        run: |
+          python3 - <<'EOF'
+          import json, os, subprocess
+          out = []
+          for root, _, names in os.walk("files"):
+              for n in names:
+                  if n.startswith("."):
+                      continue
+                  p = os.path.join(root, n)
+                  t = subprocess.run(["git", "log", "-1", "--format=%ct", "--", p],
+                                     capture_output=True, text=True).stdout.strip()
+                  out.append({"path": p, "size": os.path.getsize(p), "date": int(t or 0)})
+          out.sort(key=lambda f: f["date"], reverse=True)
+          with open("files.json", "w") as f:
+              json.dump(out, f)
+          print(len(out), "files listed")
+          EOF
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deployment
+        uses: actions/deploy-pages@v4
